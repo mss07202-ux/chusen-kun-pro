@@ -4029,7 +4029,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
       &lt;input type=&quot;number&quot; id=&quot;lotYear&quot; min=&quot;2020&quot; max=&quot;2100&quot;&gt; 年
       &lt;input type=&quot;number&quot; id=&quot;lotMonth&quot; min=&quot;1&quot; max=&quot;12&quot;&gt; 月
     &lt;/label&gt;
-    &lt;span class=&quot;meta&quot;&gt;データの対象月から自動で入れています。Excelの日程変更用シートには、その1か月前が入ります（今までの形です）。1月抽選を12月28日に実施する場合は「翌年1月」と入れてください&lt;/span&gt;
   &lt;/div&gt;
   &lt;div id=&quot;targets&quot; class=&quot;note&quot; style=&quot;margin-top:8px&quot;&gt;&lt;/div&gt;
   &lt;label class=&quot;check&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;clearPaste&quot; checked&gt;
@@ -4364,15 +4363,12 @@ function renderTargets(){
   el.innerHTML=html;
 }
 function suggestLotteryMonth(){
-  const votes={};
-  for(const d of dataFiles){
-    const kind=KINDS.find(k=&gt;k.id===d.kindId);
-    if(!kind||kind.months==null||!d.period)continue;
-    const t=addMonths(d.period.y,d.period.m,-kind.months);
-    const key=t.y+&quot;-&quot;+t.m; votes[key]=(votes[key]||0)+1;
+  /* 抽選分は14か月データの対象月−14か月だけで決める。14か月データが無ければ自動入力しない */
+  const d=dataFiles.find(x=&gt;x.kindId===&quot;14&quot;&amp;&amp;x.period);
+  if(d){
+    const t=addMonths(d.period.y,d.period.m,-14);
+    $(&quot;lotYear&quot;).value=t.y;$(&quot;lotMonth&quot;).value=t.m;
   }
-  const best=Object.entries(votes).sort((a,b)=&gt;b[1]-a[1])[0];
-  if(best){const [y,m]=best[0].split(&quot;-&quot;);$(&quot;lotYear&quot;).value=y;$(&quot;lotMonth&quot;).value=m;}
   renderTargets();
 }
 
